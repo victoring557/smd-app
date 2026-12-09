@@ -92,4 +92,22 @@ async function deleteTransaction(id) {
   }
 }
 
+form.addEventListener("submit", async (event) => {
+  event.preventDefault(); // stay on this page: the code below sends the data
+  const transaction = Object.fromEntries(new FormData(form));
+  try {
+    // the amount stays a string, the API turns it into a Decimal
+    const created = await callApi("/transactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(transaction),
+    });
+    showMessage(`Added transaction ${created.id}`, "ok");
+    form.reset();
+    await refresh();
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+});
+
 refresh();
