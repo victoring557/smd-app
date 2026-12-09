@@ -31,6 +31,16 @@ async function errorMessage(response) {
   if (!response.headers.get("content-type")?.includes("application/json")) {
     return status; // no JSON body, for example a 500 error
   }
+  const body = await response.json();
+  // 400 and 404: detail is a string
+  if (typeof body.detail === "string") {
+    return `${status}: ${body.detail}`;
+  }
+  // 422: detail is a list of problems, one per field
+  if (Array.isArray(body.detail)) {
+    const problems = body.detail.map((p) => `${p.loc.at(-1)}: ${p.msg}`);
+    return `${status}: ${problems.join("; ")}`;
+  }
   return status;
 }
 
